@@ -1,32 +1,37 @@
 #include <stdio.h>
-#include <stdlib.h> // malloc, free, exit 함수를 쓰기 위해 꼭 필요합니다[cite: 71, 77].
+#include <stdlib.h> // malloc, free 함수를 사용하기 위해 필요합니다.
+#include <string.h> // strcpy 함수를 사용하기 위해 필요합니다.
+
+// 1. 책 정보를 담는 Book 구조체 정의[cite: 78]
+struct Book {
+    int number;
+    char title[30];
+};
 
 int main(void) {
-    char *pc = NULL;
-    int i = 0;
+    struct Book *p;
 
-    // 1. char 크기(1바이트) 100개만큼의 메모리를 동적으로 빌려옵니다[cite: 73, 77].
-    pc = (char *)malloc(100 * sizeof(char));
-    
-    // 메모리가 부족해서 빌려오지 못했는지 안전하게 확인합니다[cite: 73, 77].
-    if (pc == NULL) {
+    // 2. Book 구조체 2개 크기만큼 메모리를 동적으로 빌려옵니다[cite: 78].
+    p = (struct Book *)malloc(2 * sizeof(struct Book));
+    if (p == NULL) {
         printf("메모리 할당 오류\n");
-        exit(1);
+        return -1;
     }
 
-    // 2. 빌려온 공간에 'a'부터 'z'까지 26개의 알파벳을 순서대로 넣습니다.
-    for (i = 0; i < 26; i++) {
-        pc[i] = 'a' + i;
-    }
-    
-    // 문자열의 끝을 알리는 NULL 문자(0)를 마지막에 넣어줍니다[cite: 77].
-    pc[i] = 0;
+    // 3. 첫 번째 구조체(p)에 데이터 저장[cite: 78]
+    p->number = 1;
+    strcpy(p->title, "C Programming");
 
-    // 3. 완성된 문자열을 출력합니다[cite: 77].
-    printf("%s\n", pc);
+    // 4. 두 번째 구조체(p + 1)에 데이터 저장[cite: 78]
+    (p + 1)->number = 2;
+    strcpy((p + 1)->title, "Electronics");
 
-    // 4. 다 쓴 메모리는 반드시 시스템에 반납합니다[cite: 75, 77].
-    free(pc);
+    // 잘 저장되었는지 화면에 출력해서 확인합니다.
+    printf("Book 1: %d, %s\n", p->number, p->title);
+    printf("Book 2: %d, %s\n", (p + 1)->number, (p + 1)->title);
+
+    // 5. 다 쓴 동적 메모리를 반납합니다[cite: 78].
+    free(p);
 
     return 0;
 }
