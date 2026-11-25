@@ -2,36 +2,47 @@
 #include <stdlib.h> // malloc, free 함수를 사용하기 위해 필요합니다.
 #include <string.h> // strcpy 함수를 사용하기 위해 필요합니다.
 
-// 1. 책 정보를 담는 Book 구조체 정의[cite: 78]
 struct Book {
     int number;
     char title[30];
 };
 
 int main(void) {
-    struct Book *p;
+    int i;
+    struct Book **bookshelf;
 
-    // 2. Book 구조체 2개 크기만큼 메모리를 동적으로 빌려옵니다[cite: 78].
-    p = (struct Book *)malloc(2 * sizeof(struct Book));
-    if (p == NULL) {
+    // 1. 3개의 Book 구조체 포인터 변수(책장 3줄) 동적 할당[cite: 79]
+    bookshelf = (struct Book **)malloc(3 * sizeof(struct Book *));
+    if (bookshelf == NULL) {
         printf("메모리 할당 오류\n");
         return -1;
     }
 
-    // 3. 첫 번째 구조체(p)에 데이터 저장[cite: 78]
-    p->number = 1;
-    strcpy(p->title, "C Programming");
+    // 2. 각 줄마다 10개의 Book 구조체 변수(책 10권) 동적 할당[cite: 79]
+    for (i = 0; i < 3; i++) {
+        bookshelf[i] = (struct Book *)malloc(10 * sizeof(struct Book));
+        if (bookshelf[i] == NULL) {
+            printf("메모리 할당 오류\n");
+            return -1;
+        }
+    }
 
-    // 4. 두 번째 구조체(p + 1)에 데이터 저장[cite: 78]
-    (p + 1)->number = 2;
-    strcpy((p + 1)->title, "Electronics");
+    // 3. 배열 기호([][])와 포인터 기호(+, ->)를 섞어서 데이터 저장[cite: 80]
+    bookshelf[1][3].number = 5;
+    strcpy(bookshelf[1][3].title, "C++ Programming");
 
-    // 잘 저장되었는지 화면에 출력해서 확인합니다.
-    printf("Book 1: %d, %s\n", p->number, p->title);
-    printf("Book 2: %d, %s\n", (p + 1)->number, (p + 1)->title);
+    (bookshelf[2] + 4)->number = 3;
+    strcpy((bookshelf[2] + 4)->title, "Communications Theory");
 
-    // 5. 다 쓴 동적 메모리를 반납합니다[cite: 78].
-    free(p);
+    // 4. 저장된 책 정보 출력[cite: 80]
+    printf("book (1,3) : %i, %s\n", (bookshelf[1] + 3)->number, (bookshelf[1] + 3)->title);
+    printf("book (2,4) : %i, %s\n", bookshelf[2][4].number, bookshelf[2][4].title);
+
+    // 5. 2차원 구조체 메모리 반납 (빌린 순서의 반대로 안쪽부터 먼저 반납!)[cite: 79, 80]
+    for (i = 0; i < 3; i++) {
+        free(bookshelf[i]);
+    }
+    free(bookshelf);
 
     return 0;
 }
