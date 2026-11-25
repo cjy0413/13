@@ -1,48 +1,43 @@
 #include <stdio.h>
-#include <stdlib.h> // malloc, free 함수를 사용하기 위해 필요합니다.
-#include <string.h> // strcpy 함수를 사용하기 위해 필요합니다.
+#include "smm_object.h"
+#include "smm_database.h"
 
-struct Book {
-    int number;
-    char title[30];
-};
+#define BOARDFILEPATH   "marbleBoardConfig.txt"
+#define LISTNO_NODE     0
 
 int main(void) {
+    FILE *fp;
+    char name[100];
+    int type, credit, energy;
     int i;
-    struct Book **bookshelf;
 
-    // 1. 3개의 Book 구조체 포인터 변수(책장 3줄) 동적 할당[cite: 79]
-    bookshelf = (struct Book **)malloc(3 * sizeof(struct Book *));
-    if (bookshelf == NULL) {
-        printf("메모리 할당 오류\n");
+    fp = fopen(BOARDFILEPATH, "r");
+    if (fp == NULL) {
+        printf("[ERROR] failed to open %s.\n", BOARDFILEPATH);
         return -1;
     }
 
-    // 2. 각 줄마다 10개의 Book 구조체 변수(책 10권) 동적 할당[cite: 79]
-    for (i = 0; i < 3; i++) {
-        bookshelf[i] = (struct Book *)malloc(10 * sizeof(struct Book));
-        if (bookshelf[i] == NULL) {
-            printf("메모리 할당 오류\n");
-            return -1;
-        }
+    printf("Reading board component......\n");
+    while (fscanf(fp, "%s %d %d %d", name, &type, &credit, &energy) == 4) {
+        // 1. 동적 할당으로 보드칸 객체 생성 후 void*로 받기
+        void* obj = smmObj_genObject(name, SMMOBJ_TYPE_BOARD, type, credit, energy, 0);
+        // 2. 연결 리스트(0번 리스트)에 추가
+        smmdb_addTail(LISTNO_NODE, obj);
     }
+    fclose(fp);
 
-    // 3. 배열 기호([][])와 포인터 기호(+, ->)를 섞어서 데이터 저장[cite: 80]
-    bookshelf[1][3].number = 5;
-    strcpy(bookshelf[1][3].title, "C++ Programming");
+    printf("Total number of board nodes: %d\n\n", smmdb_len(LISTNO_NODE));
 
-    (bookshelf[2] + 4)->number = 3;
-    strcpy((bookshelf[2] + 4)->title, "Communications Theory");
-
-    // 4. 저장된 책 정보 출력[cite: 80]
-    printf("book (1,3) : %i, %s\n", (bookshelf[1] + 3)->number, (bookshelf[1] + 3)->title);
-    printf("book (2,4) : %i, %s\n", bookshelf[2][4].number, bookshelf[2][4].title);
-
-    // 5. 2차원 구조체 메모리 반납 (빌린 순서의 반대로 안쪽부터 먼저 반납!)[cite: 79, 80]
-    for (i = 0; i < 3; i++) {
-        free(bookshelf[i]);
+    // 3. 연결 리스트에서 하나씩 꺼내어 출력 검증
+    for (i = 0; i < smmdb_len(LISTNO_NODE); i++) {
+        void* obj = smmdb_getData(LISTNO_NODE, i);
+        printf("node %2d: %s (%s) - credit:%d, energy:%d\n",
+               i,
+               smmObj_getObjectName(obj),
+               smmObj_getTypeName(smmObj_getObjectType(obj)),
+               smmObj_getObjectCredit(obj),
+               smmObj_getObjectEnergy(obj));
     }
-    free(bookshelf);
 
     return 0;
 }
